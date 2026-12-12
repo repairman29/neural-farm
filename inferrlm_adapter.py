@@ -47,6 +47,39 @@ def openai_models_from_tags():
     }, (names[0] if names and not INFERRLM_MODEL else INFERRLM_MODEL or (names[0] if names else ""))
 
 
+class BadRequest(ValueError):
+    """Client sent a request body the adapter cannot use (maps to HTTP 400)."""
+
+
+def extract_content(out) -> str:
+    """Pull the assistant text from an /api/chat reply.
+
+    InferrLM returns {"response": "..."}; Ollama-style servers return
+    {"message": {"role": "assistant", "content": "..."}}.
+    """
+    if not isinstance(out, dict):
+        return ""
+    if isinstance(out.get("response"), str):
+        return out["response"]
+    msg = out.get("message")
+    if isinstance(msg, dict) and isinstance(msg.get("content"), str):
+        return msg["content"]
+    return ""
+
+
+def parse_body(raw: bytes) -> dict:
+    """Decode a JSON request body; raise BadRequest unless it is a JSON object."""
+    if not raw:
+        return {}
+    try:
+        body = json.loads(raw.decode())
+    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise BadRequest(f"invalid JSON body: {e}") from e
+    if not isinstance(body, dict):
+        raise BadRequest("request body must be a JSON object")
+    return body
+
+
 def post_chat(body: dict):
     models, default_id = openai_models_from_tags()
     model_id = (body.get("model") or "").strip()
@@ -55,11 +88,14 @@ def post_chat(body: dict):
     if not model_id or model_id not in ids:
         model_id = default_id or (ids[0] if ids else "gemma-3-4b-it-Q4_K_M.gguf")
     messages = body.get("messages") or []
-    stream = body.get("stream", False)
+    stream = bool(body.get("stream", False))
+    # Always ask the device for one complete JSON reply. Ollama-style /api/chat servers
+    # answer "stream": true with newline-delimited JSON chunks, which json.loads below
+    # cannot parse. Client streaming is simulated as a single SSE chunk instead.
     payload = {
         "model": model_id,
         "messages": messages,
-        "stream": stream,
+        "stream": False,
     }
     if "max_tokens" in body:
         payload["max_tokens"] = body["max_tokens"]
@@ -75,8 +111,7 @@ def post_chat(body: dict):
         out = json.loads(r.read().decode())
     if FARM_DEV:
         print(f"[adapter] completion {round((time.perf_counter() - t0) * 1000)}ms", flush=True)
-    # InferrLM returns {"response": "...", "done": true, "model": "..."}
-    content = out.get("response", "")
+    content = extract_content(out)
     if stream:
         return ("stream", content, model_id)
     return ("json", {
@@ -121,15 +156,23 @@ class AdapterHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path.rstrip("/") == "/v1/chat/completions" or self.path.rstrip("/") == "/v1/chat/completions/":
             try:
-                length = int(self.headers.get("Content-Length", 0))
-                body = json.loads(self.rfile.read(length).decode()) if length else {}
+                try:
+                    length = int(self.headers.get("Content-Length", 0))
+                except ValueError as e:
+                    raise BadRequest("invalid Content-Length") from e
+                body = parse_body(self.rfile.read(length) if length > 0 else b"")
                 result = post_chat(body)
                 if result[0] == "stream":
                     _, content, model_id = result
                     self.send_response(200)
                     self.send_header("Content-Type", "text/event-stream")
                     self.send_header("Cache-Control", "no-cache")
-                    self.send_header("Connection", "keep-alive")
+                    # No Content-Length here, so the body ends when the socket closes.
+                    # "Connection: keep-alive" made BaseHTTPRequestHandler keep the socket
+                    # open, so clients reading to EOF hung until timeout while this
+                    # single-threaded adapter blocked every other request.
+                    self.send_header("Connection", "close")
+                    self.close_connection = True
                     self.end_headers()
                     # OpenAI-style SSE: one chunk with full content (InferrLM returns full; we simulate stream)
                     chunk = {"id": "chatcmpl-inferrlm-1", "object": "chat.completion.chunk", "created": int(time.time()), "model": model_id, "choices": [{"index": 0, "delta": {"content": content}, "finish_reason": None}]}
@@ -142,6 +185,11 @@ class AdapterHandler(BaseHTTPRequestHandler):
                     self.send_header("Content-Type", "application/json")
                     self.end_headers()
                     self.wfile.write(json.dumps(data).encode())
+            except BadRequest as e:
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": {"message": str(e)}}).encode())
             except urllib.error.HTTPError as e:
                 self.send_response(e.code)
                 self.send_header("Content-Type", "application/json")

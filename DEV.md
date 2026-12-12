@@ -12,7 +12,7 @@ cd ~/neural-farm
 ```
 
 - Starts Pixel (+ optional iPhone) adapters with **FARM_DEV=1** (logs completion latency).
-- Starts the proxy with **120s timeouts** (no early drop on slow phone).
+- Starts the proxy with long timeouts (600s in `config.yaml`, 300s in `config-dev-pixel-only.yaml`) so a slow phone isn't dropped early.
 - **Warms** one short request per node so the first Cursor request isn’t cold.
 - Prints Cursor settings and a test `curl`.
 
@@ -48,14 +48,14 @@ FARM_DEV=1
 
 ## Timeouts (dev-friendly)
 
-- **config.yaml:** `request_timeout: 120` and per-model `timeout: 120` so the proxy doesn’t kill long-running phone inference.
-- **Adapter:** `CHAT_TIMEOUT` (default 120s). Override: `CHAT_TIMEOUT=180 python3 inferrlm_adapter.py`.
+- **config.yaml:** `request_timeout: 600` and per-model `timeout: 600` so the proxy doesn’t kill long-running phone inference. `config-dev-pixel-only.yaml` (used by `dev_farm.sh` when no iPhone is set) uses 300.
+- **Adapter:** `CHAT_TIMEOUT` (default 600s). Override: `CHAT_TIMEOUT=180 python3 inferrlm_adapter.py`.
 
 ---
 
 ## Pixel-first routing
 
-Models are listed with **Pixel** first, then iPhone. LiteLLM will try Pixel before iPhone, which is usually faster for dev.
+Models are listed with **Pixel** first, then iPhone. With LiteLLM's default routing (`simple-shuffle`) list order does **not** decide which node is tried first: requests are spread across both. For predictable Pixel-only dev, run without `IPHONE_IP` (or set `FARM_PIXEL_ONLY=1`) and `dev_farm.sh` uses `config-dev-pixel-only.yaml`.
 
 ---
 
