@@ -3,3 +3,5 @@ You are the orchestrator for my **Neural Farm**. This project involves a MacBook
 - **Objective:** Optimize the Python "Broker" to route tasks based on device capability.
 - **Device Info:** iPhone handles summarization via MLX; Pixel handles vision; MacBook handles orchestration.
 - **Context:** We are building **Echeo** and **Olive**. When writing code, assume we want to maximize local inference efficiency.
+
+- **Development:** after changing the Python tools, run `python3 -m unittest discover -s tests -v` (CI runs it on every PR). The LiteLLM proxy requires `LITELLM_MASTER_KEY` from `.env` as the client API key; never hardcode or commit it.
