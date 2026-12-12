@@ -8,6 +8,8 @@ Use your MacBook as the **orchestrator** for a local "Neural Farm": iPhone 15 Pr
 
 **Full checklist:** See **[BOOT_UP.md](BOOT_UP.md)** for the complete "how to boot up the farm" (one-time setup, every-time start, troubleshooting).
 
+**Upgrading an existing install?** The proxy now requires an API key, and the dependency minimums went up. See **[CHANGELOG.md](CHANGELOG.md)**.
+
 1. **Config**  
    `config.yaml` points LiteLLM at the local adapters (Pixel on `localhost:8888`, iPhone on `localhost:8887`). Device IPs go in `.env` (`PIXEL_URL`, `IPHONE_IP`; see [.env.example](.env.example) and [NEW_NETWORK.md](NEW_NETWORK.md)). Without `IPHONE_IP`, `dev_farm.sh` uses `config-dev-pixel-only.yaml`.
 
@@ -35,7 +37,7 @@ Use your MacBook as the **orchestrator** for a local "Neural Farm": iPhone 15 Pr
 6. **Cursor**  
    - **Settings → Models → OpenAI API Key → Configure**  
    - **Override Base URL:** `https://...ngrok-free.app/v1`  
-   - **API Key:** e.g. your farm key (`LITELLM_MASTER_KEY` in `.env`)
+   - **API Key:** your farm key: `LITELLM_MASTER_KEY` in `.env`, created on the first `./dev_farm.sh` run (`grep LITELLM_MASTER_KEY .env`)
 
 7. **Check cluster health (MacBook)**  
    ```bash
@@ -68,7 +70,8 @@ The farm can run **two nodes** at once:
 | **[CURSOR_FARM.md](CURSOR_FARM.md)** | Step-by-step: get Cursor using the farm (LiteLLM + ngrok + Cursor settings). |
 | **[PIXEL_INFERRLM.md](PIXEL_INFERRLM.md)** | Use **InferrLM** on the Pixel (port 8889). Adapter on Mac translates OpenAI ↔ InferrLM. |
 | **[IPHONE_NODE.md](IPHONE_NODE.md)** | Add iPhone as a second node: set **IPHONE_IP**, run `./start_farm.sh`. |
-| **[DEV.md](DEV.md)** | Dev-optimized: `./dev_farm.sh`, timeouts, warm-up, `.env`. |
+| **[DEV.md](DEV.md)** | Dev-optimized: `./dev_farm.sh`, timeouts, warm-up, `.env`, API key, tests/CI. |
+| **[CHANGELOG.md](CHANGELOG.md)** | What changed and how to upgrade an existing install. |
 | **[OTHER_BOTS_FARM.md](OTHER_BOTS_FARM.md)** | How to point any OpenAI-compatible bot or app at the farm (Python, Node, Discord, LangChain, etc.). |
 | **[ROADMAP_FEB2026.md](ROADMAP_FEB2026.md)** | Feb 2026: ideas to improve value (streaming, status, use cases, 2026 stack). |
 | **[USE_CASES.md](USE_CASES.md)** | Use cases, cost framing, privacy/speed pitch. |

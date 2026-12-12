@@ -122,7 +122,7 @@ Use `http://MACBOOK_IP:4000/v1` or `https://YOUR-NGROK-URL/v1` if the code runs 
 ### C. Discord / Slack / Telegram bots
 
 - Use an OpenAI-compatible SDK (e.g. Python `openai`, Node `openai`).
-- Set `base_url="http://localhost:4000/v1"` and `api_key=<LITELLM_MASTER_KEY>` (or use env vars).
+- Set `base_url="http://localhost:4000/v1"` and `api_key=` your farm key (or use env vars).
 - Call `client.chat.completions.create(..., model="gpt-4o-mini")` and reply with the response.
 - If the bot runs on another machine (e.g. a server), use your Mac’s LAN IP or ngrok URL as the base.
 

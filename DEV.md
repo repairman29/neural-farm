@@ -53,6 +53,25 @@ FARM_DEV=1
 
 ---
 
+## API key
+
+The proxy on :4000 requires `LITELLM_MASTER_KEY` (in `.env`). `dev_farm.sh`, `start_farm.sh` and `test_farm.sh` source `farm_key.sh`, which loads it from `.env` or creates a random one on first run. To rotate it, edit `.env` and restart the farm (`pkill -f "litellm --config"; ./dev_farm.sh`), then update your clients. Running `litellm` by hand? Load `.env` first: `set -a; source .env; set +a`.
+
+---
+
+## Tests and CI
+
+```bash
+python3 -m pip install requests PyYAML      # all the tests need; no phones required
+python3 -m unittest discover -s tests -v
+```
+
+`tests/test_farm.py` starts fake InferrLM devices and services on 127.0.0.1 and covers the adapter (JSON + simulated streaming, error codes), `health_dashboard.py` and `cluster_monitor.py`. GitHub Actions (`.github/workflows/tests.yml`) runs compile checks, these tests and `bash -n` on every PR and push to `main`. When you fix a bug in a Python tool, add a test that fails without the fix.
+
+For a full live check with the farm running: `./test_farm.sh` (status + one completion through the proxy).
+
+---
+
 ## Pixel-first routing
 
 Models are listed with **Pixel** first, then iPhone. With LiteLLM's default routing (`simple-shuffle`) list order does **not** decide which node is tried first: requests are spread across both. For predictable Pixel-only dev, run without `IPHONE_IP` (or set `FARM_PIXEL_ONLY=1`) and `dev_farm.sh` uses `config-dev-pixel-only.yaml`.
