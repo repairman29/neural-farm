@@ -67,10 +67,10 @@ def main():
         return 1
     else:
         print("All checks passed. Next steps:")
-        print("  1. Start LLM servers on iPhone and Pixel (port 8080, same Wi-Fi).")
-        print("  2. Run: litellm --config config.yaml --port 4000")
-        print("  3. In another terminal: ngrok http 4000")
-        print("  4. In Cursor: set Override Base URL to https://YOUR-NGROK-URL/v1")
+        print("  1. Start InferrLM Server Mode on the Pixel (and iPhone), port 8889, same Wi-Fi.")
+        print("  2. Put device IPs in .env (PIXEL_URL, IPHONE_IP); see NEW_NETWORK.md.")
+        print("  3. Run: ./dev_farm.sh   (adapters + LiteLLM proxy on :4000)")
+        print("  4. Local Cursor: Base URL http://localhost:4000/v1 (remote: ngrok http 4000)")
         return 0
 
 if __name__ == "__main__":

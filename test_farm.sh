@@ -7,6 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 [ -f .env ] && set -a && source .env && set +a
 [ -z "$IPHONE_IP" ] && [ -f .iphone_ip ] && export IPHONE_IP=$(cat .iphone_ip)
+source "$SCRIPT_DIR/farm_key.sh"
 
 TIMEOUT=5
 PROXY_TIMEOUT=60
@@ -36,6 +37,7 @@ echo "=== Completion test (proxy → Pixel/iPhone) ==="
 echo "  Sending one short request to http://127.0.0.1:4000/v1 ..."
 resp=$(curl -s -m $PROXY_TIMEOUT -X POST http://127.0.0.1:4000/v1/chat/completions \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${LITELLM_MASTER_KEY}" \
   -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Say hi in one word"}],"max_tokens":5}' 2>/dev/null) || true
 
 if echo "$resp" | grep -q '"choices"'; then

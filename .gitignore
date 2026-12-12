@@ -28,3 +28,6 @@ config.local.yaml
 
 # Android platform-tools (optional; use system adb or brew install android-platform-tools)
 .android-tools/
+
+# Local tool state (lock / telemetry files)
+.chump-locks/

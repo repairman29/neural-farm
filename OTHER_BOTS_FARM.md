@@ -9,7 +9,7 @@ Any client that can call an **OpenAI-compatible API** can use your Neural Farm: 
 | Setting | Value |
 |--------|--------|
 | **Base URL** | `http://localhost:4000/v1` (same Mac) or `http://MACBOOK_IP:4000/v1` (same Wi‑Fi) or `https://YOUR-NGROK-URL/v1` (from internet) |
-| **API Key** | `sk-local-farm` |
+| **API Key** | your farm key (`LITELLM_MASTER_KEY` in `.env`) |
 | **Model** | `gpt-4o-mini` or `gpt-4o` or `gpt-3.5-turbo` or `cluster-model` (all route to the farm) |
 
 Anything that lets you set a **custom OpenAI base URL** (or “endpoint”) can use the farm: set the base URL and key above, then pick one of those model names.
@@ -40,7 +40,7 @@ Every Cursor window/workspace that uses the farm needs the **same** settings:
 
 - **Settings → Models** (or search “Models” / “OpenAI”).
 - **Override Base URL:** `http://localhost:4000/v1`
-- **API Key:** `sk-local-farm`
+- **API Key:** your farm key (`LITELLM_MASTER_KEY` in `.env`)
 - When chatting or using Composer, **pick a model that uses this endpoint** (e.g. **GPT-4o mini**), not Cursor Pro / Claude.
 
 There’s no “per-bot” config-Cursor’s Models settings apply to that Cursor instance. So every Cursor window where you want the farm: set the override and key once, then always choose the farm model (GPT-4o mini, etc.) in the model dropdown.
@@ -55,7 +55,7 @@ Many tools and SDKs use **environment variables** for the OpenAI endpoint. Set t
 
 ```bash
 export OPENAI_API_BASE="http://localhost:4000/v1"
-export OPENAI_API_KEY="sk-local-farm"
+export OPENAI_API_KEY="$LITELLM_MASTER_KEY"
 ```
 
 Then run your bot, script, or CLI. Examples:
@@ -74,11 +74,12 @@ Then run your bot, script, or CLI. Examples:
 **Python (openai package):**
 
 ```python
+import os
 from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:4000/v1",
-    api_key="sk-local-farm",
+    api_key=os.environ["LITELLM_MASTER_KEY"],
 )
 r = client.chat.completions.create(
     model="gpt-4o-mini",
@@ -94,7 +95,7 @@ import OpenAI from "openai";
 
 const client = new OpenAI({
   baseURL: "http://localhost:4000/v1",
-  apiKey: "sk-local-farm",
+  apiKey: process.env.LITELLM_MASTER_KEY,
 });
 const r = await client.chat.completions.create({
   model: "gpt-4o-mini",
@@ -112,7 +113,7 @@ Use `http://MACBOOK_IP:4000/v1` or `https://YOUR-NGROK-URL/v1` if the code runs 
 - Open **Settings** (or Preferences).
 - Find **AI / Models / OpenAI** (or “Custom LLM” / “OpenAI-compatible”).
 - Set **Custom endpoint** or **Base URL** to `http://localhost:4000/v1` (or ngrok URL if remote).
-- Set **API Key** to `sk-local-farm`.
+- Set **API Key** to your farm key (`LITELLM_MASTER_KEY` in `.env`).
 - Set **Model** to `gpt-4o-mini` (or whatever the UI shows for the selected endpoint).
 - Save and use chat/completions as usual.
 
@@ -121,7 +122,7 @@ Use `http://MACBOOK_IP:4000/v1` or `https://YOUR-NGROK-URL/v1` if the code runs 
 ### C. Discord / Slack / Telegram bots
 
 - Use an OpenAI-compatible SDK (e.g. Python `openai`, Node `openai`).
-- Set `base_url="http://localhost:4000/v1"` and `api_key="sk-local-farm"` (or use env vars).
+- Set `base_url="http://localhost:4000/v1"` and `api_key=<LITELLM_MASTER_KEY>` (or use env vars).
 - Call `client.chat.completions.create(..., model="gpt-4o-mini")` and reply with the response.
 - If the bot runs on another machine (e.g. a server), use your Mac’s LAN IP or ngrok URL as the base.
 
@@ -130,7 +131,7 @@ Use `http://MACBOOK_IP:4000/v1` or `https://YOUR-NGROK-URL/v1` if the code runs 
 ### D. LangChain / LlamaIndex / other frameworks
 
 - Use the framework’s **OpenAI** integration.
-- Set **OPENAI_API_BASE** = `http://localhost:4000/v1` and **OPENAI_API_KEY** = `sk-local-farm` (env vars or in code).
+- Set **OPENAI_API_BASE** = `http://localhost:4000/v1` and **OPENAI_API_KEY** = your farm key (`LITELLM_MASTER_KEY` in `.env`) (env vars or in code).
 - Use **model** = `gpt-4o-mini` (or `cluster-model`). Requests go to the farm.
 
 ---
@@ -140,7 +141,7 @@ Use `http://MACBOOK_IP:4000/v1` or `https://YOUR-NGROK-URL/v1` if the code runs 
 ```bash
 curl -s http://localhost:4000/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer sk-local-farm" \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
   -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Hello"}],"max_tokens":50}'
 ```
 
@@ -150,7 +151,7 @@ curl -s http://localhost:4000/v1/chat/completions \
 
 1. **Farm running:** `./start_farm.sh` (adapter + proxy on 4000).
 2. **Base URL:** `http://localhost:4000/v1` (same Mac) or `http://MACBOOK_IP:4000/v1` (same Wi‑Fi) or `https://YOUR-NGROK-URL/v1` (from internet).
-3. **API Key:** `sk-local-farm`.
+3. **API Key:** your farm key (`LITELLM_MASTER_KEY` in `.env`).
 4. **Model:** `gpt-4o-mini`, `gpt-4o`, `gpt-3.5-turbo`, or `cluster-model`.
 5. **Cursor / IDEs:** In the model dropdown, pick the model that uses the custom endpoint (e.g. GPT-4o mini), not a premium built-in model.
 

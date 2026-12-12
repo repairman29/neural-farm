@@ -30,7 +30,7 @@ Expected: JSON with `"content":"confirmed"` in `choices[0].message`.
 ## Use in Cursor / other bots
 
 - **Base URL:** `http://localhost:4000/v1`
-- **API Key:** `sk-local-farm`
+- **API Key:** your farm key (`LITELLM_MASTER_KEY` in `.env`)
 - **Model:** e.g. `gpt-4o-mini` (routes to Pixel Gemma or iPhone Llama)
 
 Farm is confirmed.

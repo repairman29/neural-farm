@@ -126,7 +126,7 @@ Leave ngrok running.
 **6.4** Set:
 
 - **Override Base URL:** `https://YOUR-NGROK-URL/v1` (e.g. `https://abc123.ngrok-free.app/v1`)
-- **API Key:** `sk-local-farm` (or any string; LiteLLM doesn’t validate it)
+- **API Key:** your farm key (`LITELLM_MASTER_KEY` in `.env`)
 
 **6.5** Save. Use a model that matches your proxy (e.g. the model name you use in LiteLLM, like `cluster-model` if you use that).
 

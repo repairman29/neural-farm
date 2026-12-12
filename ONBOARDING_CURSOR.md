@@ -31,7 +31,7 @@ If the farm is already running (e.g. from another terminal), you can skip this s
 2. Search or go to **Models** (OpenAI / API).
 3. Set:
    - **Override Base URL:** `http://localhost:4000/v1`
-   - **API Key:** `sk-local-farm`
+   - **API Key:** your farm key (`LITELLM_MASTER_KEY` in `.env`)
 4. Save.
 
 You only need to do this once per Cursor install; it applies to every project.
@@ -114,7 +114,7 @@ When you run `npm run blog:update-with-farm` from the website:
 | Step | Action |
 |------|--------|
 | 1 | `cd ~/neural-farm && ./dev_farm.sh` (leave running) |
-| 2 | Cursor Settings → Models → Base URL `http://localhost:4000/v1`, API Key `sk-local-farm` |
+| 2 | Cursor Settings → Models → Base URL `http://localhost:4000/v1`, API Key your farm key (`LITELLM_MASTER_KEY` in `.env`) |
 | 3 | In Chat/Composer, pick **GPT-4o mini** (or another farm model), not Cursor Pro/Claude |
 
 ---

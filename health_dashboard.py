@@ -4,7 +4,7 @@ Minimal health dashboard: serves a single HTML page that shows farm status.
 Run: python health_dashboard.py   then open http://127.0.0.1:9999
 """
 
-import json
+import html
 import urllib.request
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
@@ -17,12 +17,26 @@ ENDPOINTS = [
 
 
 def check(url, timeout=2):
+    """Return (ok, error). urllib responses expose ``.status`` (not ``.status_code``)."""
     try:
         req = urllib.request.Request(url)
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status_code == 200, None
+            if r.status == 200:
+                return True, None
+            return False, f"HTTP {r.status}"
     except Exception as e:
         return False, str(e)
+
+
+def render_item(s):
+    """Render one status <li>; label and error text are HTML-escaped."""
+    cls = "up" if s["up"] else "down"
+    mark = "\u2713" if s["up"] else "\u2717"
+    text = html.escape(s["label"])
+    if s.get("error"):
+        text += ", " + html.escape(s["error"])
+    return f'<li class="{cls}"><span class="status">{mark}</span> {text}</li>'
+
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -51,7 +65,7 @@ class Handler(BaseHTTPRequestHandler):
 </style></head><body>
   <h1>Neural Farm</h1>
   <ul>
-    {"".join(f'<li class="{"up" if s["up"] else "down"}"><span class="status">{"✓" if s["up"] else "✗"}</span> {s["label"]}' + (f', {s["error"]}' if s.get("error") else '') + '</li>' for s in statuses)}
+    {"".join(render_item(s) for s in statuses)}
   </ul>
   <p>{"All up." if all_up else "Start: ./dev_farm.sh"}</p>
 </body></html>"""

@@ -28,6 +28,8 @@ fi
 # iPhone IP from file if not set
 [ -z "$IPHONE_IP" ] && [ -f .iphone_ip ] && export IPHONE_IP=$(cat .iphone_ip)
 export FARM_DEV=1
+# Proxy API key (LITELLM_MASTER_KEY): loaded from .env or created on first run
+source "$SCRIPT_DIR/farm_key.sh"
 
 echo "=== Neural Farm (dev) ==="
 
@@ -60,7 +62,7 @@ if [ -z "$IPHONE_IP" ] || [ -n "${FARM_PIXEL_ONLY:-}" ]; then
 fi
 if curl -s -m 1 http://127.0.0.1:4000/health >/dev/null 2>&1; then
   echo "  Proxy already on 4000."
-  [ "$1" != "--bg" ] && echo "  Cursor: http://localhost:4000/v1  Key: sk-local-farm" && exit 0
+  [ "$1" != "--bg" ] && echo "  Cursor: http://localhost:4000/v1  Key: \$LITELLM_MASTER_KEY (in .env)" && exit 0
 else
   pkill -f "litellm --config" 2>/dev/null || true
   sleep 1
@@ -78,8 +80,8 @@ else
       -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"hi"}],"max_tokens":2}' >/dev/null 2>&1 && echo "  iPhone: warm") || true
     echo ""
     echo "Ready. Proxy starting (Ctrl+C to stop)."
-    echo "  Cursor: Base URL = http://localhost:4000/v1  API Key = sk-local-farm  Model = gpt-4o-mini"
-    echo "  Test:  curl -s -X POST http://localhost:4000/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"gpt-4o-mini\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"max_tokens\":10}'"
+    echo "  Cursor: Base URL = http://localhost:4000/v1  API Key = \$LITELLM_MASTER_KEY (in .env)  Model = gpt-4o-mini"
+    echo "  Test:  curl -s -X POST http://localhost:4000/v1/chat/completions -H \"Authorization: Bearer \$LITELLM_MASTER_KEY\" -H 'Content-Type: application/json' -d '{\"model\":\"gpt-4o-mini\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"max_tokens\":10}'"
     exec litellm --config "$LITELLM_CONFIG" --port 4000
   fi
 fi
@@ -88,9 +90,10 @@ if [ "$1" = "--bg" ]; then
   echo "Warming models..."
   sleep 2
   curl -s -m 20 -X POST http://127.0.0.1:4000/v1/chat/completions -H "Content-Type: application/json" \
+    -H "Authorization: Bearer ${LITELLM_MASTER_KEY}" \
     -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"hi"}],"max_tokens":2}' >/dev/null 2>&1 && echo "  Farm: warm" || echo "  Farm: first request may be slow"
   echo ""
   echo "Farm running in background."
-  echo "  Cursor: Base URL = http://localhost:4000/v1  API Key = sk-local-farm"
+  echo "  Cursor: Base URL = http://localhost:4000/v1  API Key = \$LITELLM_MASTER_KEY (in .env)"
   echo "  Logs: tail -f /tmp/inferrlm_adapter.log /tmp/litellm.log"
 fi

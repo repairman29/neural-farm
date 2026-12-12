@@ -23,7 +23,7 @@
 | **1. Start the farm** | From the repo: `./dev_farm.sh` (leave the terminal open) or `./dev_farm.sh --bg` (runs in background and exits). |
 | **2. Confirm it’s up** | `./farm status` or `./status.sh`. You want **Pixel (8888): up** and **Proxy (4000): up**. Optional: `./farm dashboard` → open http://127.0.0.1:9999. |
 | **3. (Optional) Tunnel for remote Cursor** | In a second terminal: `ngrok http 4000`. Use the `https://...ngrok-free.app` URL as Base URL in Cursor (with `/v1`), e.g. `https://xxx.ngrok-free.app/v1`. |
-| **4. Use it** | **Local Cursor:** Base URL `http://localhost:4000/v1`, API Key `sk-local-farm`, model e.g. **gpt-4o-mini**. **Remote:** use the ngrok URL from step 3. See [ONBOARDING_CURSOR.md](ONBOARDING_CURSOR.md) for Cursor settings. |
+| **4. Use it** | **Local Cursor:** Base URL `http://localhost:4000/v1`, API Key your farm key (`LITELLM_MASTER_KEY` in `.env`), model e.g. **gpt-4o-mini**. **Remote:** use the ngrok URL from step 3. See [ONBOARDING_CURSOR.md](ONBOARDING_CURSOR.md) for Cursor settings. |
 
 ---
 
@@ -33,7 +33,7 @@
 cd /path/to/neural-farm && ./dev_farm.sh
 ```
 
-Leave that terminal open. Then in Cursor: Base URL `http://localhost:4000/v1`, API Key `sk-local-farm`, pick the farm model (e.g. gpt-4o-mini).
+Leave that terminal open. Then in Cursor: Base URL `http://localhost:4000/v1`, API Key your farm key (`LITELLM_MASTER_KEY` in `.env`), pick the farm model (e.g. gpt-4o-mini).
 
 ---
 

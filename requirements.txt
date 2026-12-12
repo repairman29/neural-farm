@@ -1,3 +1,6 @@
-litellm[proxy]>=1.0.0
-requests>=2.28.0
-PyYAML>=6.0
+# Minimum versions exclude published advisories (checked with pip-audit, Dec 2026):
+# litellm < 1.96.2 has many proxy CVEs (auth bypass, SSRF, RCE); requests < 2.33.0
+# has CVE-2026-25645, CVE-2024-47081, CVE-2024-35195.
+litellm[proxy]>=1.97.0
+requests>=2.33.0
+PyYAML>=6.0.1

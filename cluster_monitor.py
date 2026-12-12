@@ -31,20 +31,34 @@ def load_endpoints(config_path: str) -> list[dict]:
     if not path.exists():
         print(f"Config not found: {config_path}")
         return []
-    with path.open() as f:
-        data = yaml.safe_load(f)
+    try:
+        with path.open() as f:
+            data = yaml.safe_load(f)
+    except yaml.YAMLError as e:
+        print(f"Invalid YAML in {config_path}: {e}")
+        return []
+    if not isinstance(data, dict):
+        print(f"Config has no model_list: {config_path}")
+        return []
     model_list = data.get("model_list") or []
     seen = set()
     endpoints = []
     for entry in model_list:
-        base = entry.get("litellm_params", {}).get("api_base")
-        model = entry.get("litellm_params", {}).get("model", "unknown")
+        params = (entry or {}).get("litellm_params") or {}
+        base = params.get("api_base")
+        model = params.get("model", "unknown")
         if base and base not in seen:
             seen.add(base)
-            # normalize: ensure we have base URL without /v1 for health
-            health_base = base.rstrip("/").replace("/v1", "") or base
-            endpoints.append({"api_base": base, "health_base": health_base, "model": model})
+            endpoints.append({"api_base": base, "health_base": health_base_for(base), "model": model})
     return endpoints
+
+
+def health_base_for(api_base: str) -> str:
+    """Strip a trailing /v1 from an api_base (only the suffix, never a /v1 elsewhere in the URL)."""
+    base = api_base.rstrip("/")
+    if base.endswith("/v1"):
+        base = base[: -len("/v1")]
+    return base or api_base
 
 
 def check_node(health_base: str, model: str, timeout: float = 5.0) -> dict:

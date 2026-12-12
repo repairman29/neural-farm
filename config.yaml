@@ -5,6 +5,10 @@ litellm_settings:
   request_timeout: 600  # seconds; phones can be slow on first token / long prompts
   drop_params: true     # gateway may send store/other params; backends (InferrLM) don't support them
 
+general_settings:
+  # Clients must send this as their API key. dev_farm.sh / start_farm.sh create it in .env.
+  master_key: os.environ/LITELLM_MASTER_KEY
+
 model_list:
   # Pixel first (usually faster for dev); timeout allows cold model load
   - model_name: openai

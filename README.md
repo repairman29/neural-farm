@@ -9,7 +9,7 @@ Use your MacBook as the **orchestrator** for a local "Neural Farm": iPhone 15 Pr
 **Full checklist:** See **[BOOT_UP.md](BOOT_UP.md)** for the complete "how to boot up the farm" (one-time setup, every-time start, troubleshooting).
 
 1. **Config**  
-   `config.yaml` is set for Pixel at 10.1.10.50. Add iPhone when ready (see comments in file).
+   `config.yaml` points LiteLLM at the local adapters (Pixel on `localhost:8888`, iPhone on `localhost:8887`). Device IPs go in `.env` (`PIXEL_URL`, `IPHONE_IP`; see [.env.example](.env.example) and [NEW_NETWORK.md](NEW_NETWORK.md)). Without `IPHONE_IP`, `dev_farm.sh` uses `config-dev-pixel-only.yaml`.
 
 2. **Install deps (MacBook)**  
    ```bash
@@ -19,10 +19,10 @@ Use your MacBook as the **orchestrator** for a local "Neural Farm": iPhone 15 Pr
    **Note:** On Python 3.14+, the proxy uses the asyncio event loop (uvloop is not yet compatible). This is applied automatically in the venv.
 
 3. **On each phone**  
-   Run your local LLM server (e.g. “PocketPal AI” or “Local LLM Server”) in **Guided Access** so the screen doesn’t sleep. Ensure it serves an OpenAI-compatible API on port 8080.
+   Run **InferrLM** in Server Mode (default port **8889**; see [PIXEL_INFERRLM.md](PIXEL_INFERRLM.md)) and keep the screen awake (e.g. **Guided Access** on iPhone). The adapters on the Mac translate its `/api/tags` + `/api/chat` API to OpenAI `/v1/*`.
 
 4. **Start the farm (MacBook)**  
-   **Dev (recommended):** `./dev_farm.sh`, adapters + proxy, warms models, 120s timeouts. See [DEV.md](DEV.md).  
+   **Dev (recommended):** `./dev_farm.sh`, adapters + proxy, warms models, long (300–600s) timeouts. See [DEV.md](DEV.md).  
    **Standard:** `./start_farm.sh`, same, no warm-up.  
    (Pixel/iPhone use InferrLM; adapters on Mac translate OpenAI `/v1/*` ↔ InferrLM `/api/chat`.)
 
@@ -35,7 +35,7 @@ Use your MacBook as the **orchestrator** for a local "Neural Farm": iPhone 15 Pr
 6. **Cursor**  
    - **Settings → Models → OpenAI API Key → Configure**  
    - **Override Base URL:** `https://...ngrok-free.app/v1`  
-   - **API Key:** e.g. `sk-local-farm`
+   - **API Key:** e.g. your farm key (`LITELLM_MASTER_KEY` in `.env`)
 
 7. **Check cluster health (MacBook)**  
    ```bash
@@ -92,7 +92,9 @@ The farm can run **two nodes** at once:
 | `cluster_monitor.py` | Health check for each node; run from MacBook |
 | `model_sync.py` | List/sync GGUF on Pixel via adb (see [PIXEL_INFERRLM.md](PIXEL_INFERRLM.md)) |
 | `.cursorrules` | Brief for Cursor so the bot knows it’s orchestrating the farm |
-| `requirements.txt` | `litellm[proxy]`, `requests`, `PyYAML` |
+| `requirements.txt` | `litellm[proxy]`, `requests`, `PyYAML` (minimum versions exclude known CVEs) |
+| `farm_key.sh` | Loads or creates the proxy API key (`LITELLM_MASTER_KEY` in `.env`); sourced by the start scripts |
+| `tests/` | Offline regression tests: `python3 -m unittest discover -s tests -v` |
 
 ## Latency expectations
 
@@ -103,7 +105,7 @@ The farm can run **two nodes** at once:
 ## Use cases
 
 - **Cursor**, Coding, chat, Composer; use farm model (e.g. gpt-4o-mini) for free on-device inference.
-- **Other bots**, Discord, Slack, scripts, LangChain; point at `http://localhost:4000/v1` + `sk-local-farm`.
+- **Other bots**, Discord, Slack, scripts, LangChain; point at `http://localhost:4000/v1` + your farm key (`LITELLM_MASTER_KEY` in `.env`).
 - **Echeo / Olive**, Vision and product flows; farm as backend (e.g. receipt analysis on Pixel).
 - **Privacy & speed**, No code or prompts leave your devices; first reply ~5–15s (cold), then ~2–5s.
 
@@ -121,4 +123,4 @@ Copyright (C) 2026 Jeff Adkins (repairman29). See [LICENSE](LICENSE).
 
 ## One safety note
 
-`sk-local-farm` is a placeholder key for the local LiteLLM proxy, change it to anything you like. If you tunnel the proxy out with ngrok, that URL becomes an open gateway to your models, so don't share it publicly or leave it running unattended.
+The LiteLLM proxy requires an API key: `LITELLM_MASTER_KEY` in `.env`. `dev_farm.sh` / `start_farm.sh` generate a random one on first run (current LiteLLM refuses to start without one). Use it as the API key in Cursor and other clients, and keep it private: anyone with the key and your ngrok URL can use your models. To rotate it, change it in `.env` and restart the farm. Don't leave an ngrok tunnel running unattended.
