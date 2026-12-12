@@ -35,7 +35,7 @@ Use your MacBook as the **orchestrator** for a local "Neural Farm": iPhone 15 Pr
 6. **Cursor**  
    - **Settings → Models → OpenAI API Key → Configure**  
    - **Override Base URL:** `https://...ngrok-free.app/v1`  
-   - **API Key:** e.g. `sk-local-farm`
+   - **API Key:** e.g. your farm key (`LITELLM_MASTER_KEY` in `.env`)
 
 7. **Check cluster health (MacBook)**  
    ```bash
@@ -92,7 +92,8 @@ The farm can run **two nodes** at once:
 | `cluster_monitor.py` | Health check for each node; run from MacBook |
 | `model_sync.py` | List/sync GGUF on Pixel via adb (see [PIXEL_INFERRLM.md](PIXEL_INFERRLM.md)) |
 | `.cursorrules` | Brief for Cursor so the bot knows it’s orchestrating the farm |
-| `requirements.txt` | `litellm[proxy]`, `requests`, `PyYAML` |
+| `requirements.txt` | `litellm[proxy]`, `requests`, `PyYAML` (minimum versions exclude known CVEs) |
+| `farm_key.sh` | Loads or creates the proxy API key (`LITELLM_MASTER_KEY` in `.env`); sourced by the start scripts |
 | `tests/` | Offline regression tests: `python3 -m unittest discover -s tests -v` |
 
 ## Latency expectations
@@ -104,7 +105,7 @@ The farm can run **two nodes** at once:
 ## Use cases
 
 - **Cursor**, Coding, chat, Composer; use farm model (e.g. gpt-4o-mini) for free on-device inference.
-- **Other bots**, Discord, Slack, scripts, LangChain; point at `http://localhost:4000/v1` + `sk-local-farm`.
+- **Other bots**, Discord, Slack, scripts, LangChain; point at `http://localhost:4000/v1` + your farm key (`LITELLM_MASTER_KEY` in `.env`).
 - **Echeo / Olive**, Vision and product flows; farm as backend (e.g. receipt analysis on Pixel).
 - **Privacy & speed**, No code or prompts leave your devices; first reply ~5–15s (cold), then ~2–5s.
 
@@ -122,4 +123,4 @@ Copyright (C) 2026 Jeff Adkins (repairman29). See [LICENSE](LICENSE).
 
 ## One safety note
 
-`sk-local-farm` is a placeholder key for the local LiteLLM proxy, change it to anything you like. If you tunnel the proxy out with ngrok, that URL becomes an open gateway to your models, so don't share it publicly or leave it running unattended.
+The LiteLLM proxy requires an API key: `LITELLM_MASTER_KEY` in `.env`. `dev_farm.sh` / `start_farm.sh` generate a random one on first run (current LiteLLM refuses to start without one). Use it as the API key in Cursor and other clients, and keep it private: anyone with the key and your ngrok URL can use your models. To rotate it, change it in `.env` and restart the farm. Don't leave an ngrok tunnel running unattended.

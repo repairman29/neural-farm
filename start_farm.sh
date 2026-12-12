@@ -14,6 +14,8 @@ cd "$SCRIPT_DIR"
 
 [ -f .env ] && set -a && source .env && set +a
 [ -z "$IPHONE_IP" ] && [ -f .iphone_ip ] && export IPHONE_IP=$(cat .iphone_ip)
+# Proxy API key (LITELLM_MASTER_KEY): loaded from .env or created on first run
+source "$SCRIPT_DIR/farm_key.sh"
 
 # 1. Pixel adapter (port 8888 → PIXEL_URL or default 10.1.10.50:8889)
 if ! curl -s -m 2 http://127.0.0.1:8888/health >/dev/null 2>&1; then
@@ -48,6 +50,6 @@ else
 fi
 
 # 3. Start LiteLLM proxy
-echo "Starting LiteLLM proxy on port 4000..."
+echo "Starting LiteLLM proxy on port 4000 (API key: \$LITELLM_MASTER_KEY in .env)..."
 source .venv/bin/activate
 exec litellm --config config.yaml --port 4000

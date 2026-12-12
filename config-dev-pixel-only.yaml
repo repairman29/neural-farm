@@ -4,6 +4,10 @@
 litellm_settings:
   request_timeout: 300
 
+general_settings:
+  # Clients must send this as their API key. dev_farm.sh / start_farm.sh create it in .env.
+  master_key: os.environ/LITELLM_MASTER_KEY
+
 model_list:
   - model_name: openai
     litellm_params:

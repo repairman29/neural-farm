@@ -11,7 +11,7 @@ Cursor will use **paid** models unless you point it at your local proxy and **ch
 3. Find **OpenAI** (or "OpenAI API Key" / "Custom OpenAI").
 4. Set:
    - **Override Base URL:** `http://localhost:4000/v1`
-   - **API Key:** `sk-local-farm`
+   - **API Key:** your farm key (`LITELLM_MASTER_KEY` in `.env`)
 5. Save.
 
 ---

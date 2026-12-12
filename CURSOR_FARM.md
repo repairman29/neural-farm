@@ -45,7 +45,7 @@ Your Cursor base URL will be that + `/v1`, e.g. `https://abc123xyz.ngrok-free.ap
 4. Set:
    - **Override Base URL:** `https://YOUR-NGROK-URL/v1`  
      Example: `https://abc123xyz.ngrok-free.app/v1`
-   - **API Key:** `sk-local-farm` (any value is fine; LiteLLM doesn’t validate it)
+   - **API Key:** your farm key (`LITELLM_MASTER_KEY` in `.env`)
 5. Save.
 
 ---
@@ -78,6 +78,6 @@ You want at least one node `[UP]`. Then start LiteLLM and ngrok.
 | **Pixel**   | PocketPal, server on 8080, same Wi‑Fi |
 | **MacBook** | Terminal 1: `litellm --config config.yaml --port 4000` |
 | **MacBook** | Terminal 2: `ngrok http 4000` |
-| **Cursor**  | Settings → Models → Override Base URL = `https://YOUR-NGROK-URL/v1`, API Key = `sk-local-farm` |
+| **Cursor**  | Settings → Models → Override Base URL = `https://YOUR-NGROK-URL/v1`, API Key = your farm key (`LITELLM_MASTER_KEY` in `.env`) |
 
 After that, Cursor is talking to the farm.

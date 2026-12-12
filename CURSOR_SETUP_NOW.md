@@ -32,7 +32,7 @@ Your Cursor base URL = that URL + `/v1`, e.g. `https://abc123.ngrok-free.app/v1`
 2. Find **OpenAI** → **Configure** / **Override**.
 3. Set:
    - **Override Base URL:** `https://YOUR-NGROK-URL/v1`
-   - **API Key:** `sk-local-farm`
+   - **API Key:** your farm key (`LITELLM_MASTER_KEY` in `.env`)
 4. Save.
 
 Use a model that uses this endpoint; requests will go: Cursor → ngrok → MacBook (4000) → Pixel (8080).
@@ -45,6 +45,6 @@ Use a model that uses this endpoint; requests will go: Cursor → ngrok → MacB
 |------|--------|
 | 1 | `ngrok config add-authtoken YOUR_TOKEN` (once) |
 | 2 | `ngrok http 4000` (leave running) |
-| 3 | Cursor → Settings → Models → Override Base URL = `https://XXXX.ngrok-free.app/v1`, API Key = `sk-local-farm` |
+| 3 | Cursor → Settings → Models → Override Base URL = `https://XXXX.ngrok-free.app/v1`, API Key = your farm key (`LITELLM_MASTER_KEY` in `.env`) |
 
 Done.

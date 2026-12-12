@@ -16,7 +16,7 @@ cd ~/neural-farm
 - **Warms** one short request per node so the first Cursor request isn’t cold.
 - Prints Cursor settings and a test `curl`.
 
-Leave that terminal open. Use Cursor with **Base URL** `http://localhost:4000/v1`, **API Key** `sk-local-farm`, **Model** `gpt-4o-mini`.
+Leave that terminal open. Use Cursor with **Base URL** `http://localhost:4000/v1`, **API Key** your farm key (`LITELLM_MASTER_KEY` in `.env`), **Model** `gpt-4o-mini`.
 
 **Latency:** Pixel ~5–15s first reply (cold), then ~2–5s; iPhone similar. Warm-up reduces the first delay.
 

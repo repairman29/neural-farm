@@ -87,7 +87,7 @@ python cluster_monitor.py --wake
 ```bash
 curl -s http://localhost:4000/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer sk-local-farm" \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
   -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Say hi in one word."}],"max_tokens":20}'
 ```
 
@@ -106,7 +106,7 @@ cd /path/to/JARVIS
 node scripts/set-primary-neural-farm.js
 ```
 
-This sets the gateway’s LLM to the farm at **http://localhost:4000/v1** (and key `sk-local-farm`). If you had set `NEURAL_FARM_BASE_URL` for a remote farm before, unset it or set it to `http://localhost:4000/v1` so the script uses the local farm.
+This sets the gateway’s LLM to the farm at **http://localhost:4000/v1** (and key your farm key (`LITELLM_MASTER_KEY` in `.env`)). If you had set `NEURAL_FARM_BASE_URL` for a remote farm before, unset it or set it to `http://localhost:4000/v1` so the script uses the local farm.
 
 ### 3.2 Restart the JARVIS gateway
 
