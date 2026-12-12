@@ -113,9 +113,12 @@ class AdapterTest(unittest.TestCase):
         self.assertEqual(status, 200, body)
         self.assertIn("text/event-stream", ctype)
         self.assertFalse(FakeDevice.last_payload["stream"])
-        first = json.loads(body.split("\n\n")[0][len("data: "):])
-        self.assertEqual(first["choices"][0]["delta"]["content"], "hello")
-        self.assertIn("data: [DONE]", body)
+        events = [e[len("data: "):] for e in body.split("\n\n") if e.startswith("data: ")]
+        self.assertEqual(events[-1], "[DONE]")
+        chunks = [json.loads(e) for e in events[:-1]]
+        self.assertEqual("".join(c["choices"][0]["delta"].get("content", "") for c in chunks), "hello")
+        # LiteLLM rejects a stream that ends without a finish_reason.
+        self.assertEqual(chunks[-1]["choices"][0]["finish_reason"], "stop")
 
     def test_ollama_style_message_content(self):
         FakeDevice.reply_key = "message"

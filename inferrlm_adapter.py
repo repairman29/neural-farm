@@ -47,6 +47,15 @@ def openai_models_from_tags():
     }, (names[0] if names and not INFERRLM_MODEL else INFERRLM_MODEL or (names[0] if names else ""))
 
 
+def sse_chunks(content: str, model_id: str) -> list:
+    """OpenAI chat.completion.chunk objects for a simulated stream of one reply."""
+    base = {"id": "chatcmpl-inferrlm-1", "object": "chat.completion.chunk", "created": int(time.time()), "model": model_id}
+    return [
+        {**base, "choices": [{"index": 0, "delta": {"role": "assistant", "content": content}, "finish_reason": None}]},
+        {**base, "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]},
+    ]
+
+
 class BadRequest(ValueError):
     """Client sent a request body the adapter cannot use (maps to HTTP 400)."""
 
@@ -174,9 +183,11 @@ class AdapterHandler(BaseHTTPRequestHandler):
                     self.send_header("Connection", "close")
                     self.close_connection = True
                     self.end_headers()
-                    # OpenAI-style SSE: one chunk with full content (InferrLM returns full; we simulate stream)
-                    chunk = {"id": "chatcmpl-inferrlm-1", "object": "chat.completion.chunk", "created": int(time.time()), "model": model_id, "choices": [{"index": 0, "delta": {"content": content}, "finish_reason": None}]}
-                    self.wfile.write(f"data: {json.dumps(chunk)}\n\n".encode())
+                    # OpenAI-style SSE: one chunk with the full content (InferrLM returns full; we
+                    # simulate a stream), then a final chunk carrying finish_reason. Clients such as
+                    # LiteLLM reject a stream that ends without a finish_reason.
+                    for chunk in sse_chunks(content, model_id):
+                        self.wfile.write(f"data: {json.dumps(chunk)}\n\n".encode())
                     self.wfile.write(b"data: [DONE]\n\n")
                     self.wfile.flush()
                 else:
